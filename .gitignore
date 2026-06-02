@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/dist/
+/build/
+/pricebuddy
+/pricebuddy-mcp
+*.mcpb
+
+# Local data / config
+*.db
+*.db-shm
+*.db-wal
+
+# Editor / OS
+.DS_Store
+*.swp

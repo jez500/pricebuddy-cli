@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "pricebuddy"
+display_name = "PriceBuddy"
+description = "Every PriceBuddy product, store, and tag from the command line — plus a local price-history brain (deals, drops, watch, lowest) the web UI can't script."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/pricebuddy/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+PRICEBUDDY_API_TOKEN = true

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-06-02T13:57:06.253572548Z",
+  "printing_press_version": "4.19.1",
+  "api_name": "pricebuddy",
+  "display_name": "PriceBuddy",
+  "cli_name": "pricebuddy",
+  "creator": {
+    "name": "Jeremy"
+  },
+  "printer_name": "Jeremy",
+  "spec_path": "pricebuddy-openapi.working.json",
+  "spec_format": "openapi3",
+  "spec_checksum": "sha256:08ceccf5aa2cda29b228aaef60f133a2589a4dcb1d64c5e29dd88187e678f57d",
+  "run_id": "20260602-230909",
+  "category": "productivity",
+  "description": "Every PriceBuddy product, store, and tag from the command line — plus a local price-history brain (deals, drops, watch, lowest) the web UI can't script.",
+  "mcp_binary": "pricebuddy-mcp",
+  "mcp_tool_count": 24,
+  "mcp_public_tool_count": 1,
+  "mcp_ready": "full",
+  "api_version": "0.0.1",
+  "auth_type": "bearer_token",
+  "auth_env_vars": [
+    "PRICEBUDDY_API_TOKEN"
+  ],
+  "novel_features": [
+    {
+      "name": "Price history series",
+      "command": "history",
+      "description": "View a product's full daily price history as a time series with min/max/avg, current, and trend."
+    },
+    {
+      "name": "On-sale right now",
+      "command": "deals",
+      "description": "Surface tracked products whose current price is at or below their notify_price / notify_percent threshold."
+    },
+    {
+      "name": "Recent price drops",
+      "command": "drops",
+      "description": "Find products whose price fell over the last N days, using embedded history across the whole watch list at once."
+    },
+    {
+      "name": "Watch list",
+      "command": "watch",
+      "description": "Review favourited products with current price and distance to each notify target, sorted by closeness to trigger."
+    },
+    {
+      "name": "Lowest-ever price",
+      "command": "lowest",
+      "description": "Compute the historical minimum per store and flag whether the current price matches the lowest ever seen."
+    },
+    {
+      "name": "What changed since",
+      "command": "since",
+      "description": "Digest of price moves across all tracked products since a time window (e.g. 7d, 2w)."
+    }
+  ]
+}

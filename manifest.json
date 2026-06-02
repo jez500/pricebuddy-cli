@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "pricebuddy-mcp",
+  "display_name": "PriceBuddy",
+  "version": "4.19.1",
+  "description": "Every PriceBuddy product, store, and tag from the command line — plus a local price-history brain (deals, drops, watch, lowest) the web UI can't script.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/pricebuddy-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/pricebuddy-mcp",
+      "args": [],
+      "env": {
+        "PRICEBUDDY_API_TOKEN": "${user_config.pricebuddy_api_token}"
+      }
+    }
+  },
+  "user_config": {
+    "pricebuddy_api_token": {
+      "type": "string",
+      "title": "PRICEBUDDY_API_TOKEN",
+      "description": "Sets PRICEBUDDY_API_TOKEN for the PriceBuddy MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
