@@ -5,7 +5,7 @@ package cli
 
 import (
 	"fmt"
-	"github.com/jez500/price-buddy-cli/internal/config"
+	"github.com/jez500/pricebuddy-cli/internal/config"
 	"github.com/spf13/cobra"
 	"os"
 )

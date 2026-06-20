@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	mcptools "github.com/jez500/price-buddy-cli/internal/mcp"
+	mcptools "github.com/jez500/pricebuddy-cli/internal/mcp"
 	"github.com/mark3labs/mcp-go/server"
 )
 

@@ -9,21 +9,21 @@ Mirrors the full PriceBuddy REST API (products, stores, product-sources, tags, a
 ### Go install (requires Go 1.26.3 or newer)
 
 ```bash
-go install github.com/jez500/price-buddy-cli/cmd/pricebuddy@latest
+go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy@latest
 ```
 
 ### Build from source
 
 ```bash
-git clone https://github.com/jez500/price-buddy-cli.git
-cd price-buddy-cli
+git clone https://github.com/jez500/pricebuddy-cli.git
+cd pricebuddy-cli
 make build      # produces ./bin/pricebuddy
 # or: make install   (installs to $GOBIN)
 ```
 
 ### Pre-built binary
 
-Download a pre-built binary for your platform from the [latest release](https://github.com/jez500/price-buddy-cli/releases/latest). On macOS, clear the Gatekeeper quarantine: `xattr -d com.apple.quarantine <binary>`. On Unix, mark it executable: `chmod +x <binary>`.
+Download a pre-built binary for your platform from the [latest release](https://github.com/jez500/pricebuddy-cli/releases/latest). On macOS, clear the Gatekeeper quarantine: `xattr -d com.apple.quarantine <binary>`. On Unix, mark it executable: `chmod +x <binary>`.
 
 ## Use with Claude Desktop
 
@@ -31,7 +31,7 @@ This CLI ships an [MCPB](https://github.com/modelcontextprotocol/mcpb) bundle â€
 
 To install:
 
-1. Download the `.mcpb` for your platform from the [latest release](https://github.com/jez500/price-buddy-cli/releases/latest).
+1. Download the `.mcpb` for your platform from the [latest release](https://github.com/jez500/pricebuddy-cli/releases/latest).
 2. Double-click the `.mcpb` file. Claude Desktop opens and walks you through the install.
 3. Fill in `PRICEBUDDY_API_TOKEN` when Claude Desktop prompts you.
 
@@ -44,7 +44,7 @@ If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), i
 
 
 ```bash
-go install github.com/jez500/price-buddy-cli/cmd/pricebuddy-mcp@latest
+go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy-mcp@latest
 ```
 
 Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json`):
@@ -179,11 +179,43 @@ pricebuddy search ipad --data-source local
 
 Search the synced local mirror with no API call.
 
+### Preview a URL before tracking it
+
+```bash
+pricebuddy meta-extract https://example.com/product --agent
+```
+
+Returns the title, price, image, description and availability PriceBuddy would scrape â€” without creating a product. Add `--store-file strategy.json` to dry-run a custom scrape strategy before saving the store.
+
+### Should I buy this now?
+
+```bash
+pricebuddy insights 3 --plain
+```
+
+Server-computed verdict for one product: deal score, current price vs its history (percentile, lowest/highest), per-store win rates, cheapest months, and target progress. Use `--agent` for the full JSON tree, or `--select insights.dealScore` for just the verdict.
+
+### Pause checks while something's out of stock
+
+```bash
+pricebuddy products pause 12
+pricebuddy products set-interval 12 3600   # or: --clear to follow the global schedule
+pricebuddy products resume 12
+```
+
 ## Usage
 
 Run `pricebuddy --help` for the full command reference and flag list.
 
 ## Commands
+
+### insights
+
+- **`pricebuddy insights <product>`** - Show server-computed price insights for a product: the deal-score buy/wait verdict, how the current price ranks against its own history (percentile), per-store win rates, cheapest months, and progress toward your notify target. Accepts a numeric id or a title substring. Add `--plain` for a human summary or `--agent` for the full JSON tree.
+
+### meta-extract
+
+- **`pricebuddy meta-extract <url>`** - Extract title, price, image, description and availability from a product URL without saving anything. Pass `--store-file <json>` to test a custom store scrape strategy, or `--stdin` to supply the full request body. Requires a token with the `meta-extraction:extract` ability.
 
 ### pricebuddy-auth
 
@@ -212,6 +244,10 @@ Manage products
 - **`pricebuddy products detail`** - Show Product
 - **`pricebuddy products pagination`** - List of Products
 - **`pricebuddy products update`** - Update Product
+- **`pricebuddy products pause <id>`** - Pause price checks for a product
+- **`pricebuddy products resume <id>`** - Resume price checks for a product
+- **`pricebuddy products set-interval <id> <seconds>`** - Set a custom check interval (or `--clear` to follow the global schedule)
+- **`pricebuddy products notify-in-stock <id> <on|off>`** - Toggle back-in-stock notifications
 
 ### stores
 
@@ -292,6 +328,21 @@ Environment variables:
 ### agentcookie (optional)
 
 If you use agentcookie to sync secrets across machines, this CLI auto-adopts agentcookie-managed credentials with no extra setup. When the daemon writes to this CLI's config, `pricebuddy doctor` reports `agentcookie: detected` and `auth-status` labels the source as `agentcookie`. Skip this section if you don't use agentcookie - the CLI works the same as any other.
+
+## Releasing
+
+Releases are automated with [GoReleaser](https://goreleaser.com/) via GitHub Actions. Pushing a semver tag (`v*`) to `github.com/jez500/pricebuddy-cli` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which runs the tests and then builds and publishes cross-platform archives (`darwin`, `linux`, `windows` for `amd64`/`arm64`) plus `checksums.txt` to a new GitHub Release.
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+To preview the build locally without publishing:
+
+```bash
+goreleaser release --snapshot --clean
+```
 
 ## Troubleshooting
 **Authentication errors (exit code 4)**

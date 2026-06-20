@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jez500/price-buddy-cli/internal/cli"
-	"github.com/jez500/price-buddy-cli/internal/client"
-	"github.com/jez500/price-buddy-cli/internal/cliutil"
-	"github.com/jez500/price-buddy-cli/internal/config"
-	"github.com/jez500/price-buddy-cli/internal/mcp/cobratree"
-	"github.com/jez500/price-buddy-cli/internal/store"
+	"github.com/jez500/pricebuddy-cli/internal/cli"
+	"github.com/jez500/pricebuddy-cli/internal/client"
+	"github.com/jez500/pricebuddy-cli/internal/cliutil"
+	"github.com/jez500/pricebuddy-cli/internal/config"
+	"github.com/jez500/pricebuddy-cli/internal/mcp/cobratree"
+	"github.com/jez500/pricebuddy-cli/internal/store"
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 )
@@ -42,6 +42,19 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
 		makeAPIHandler("POST", "/auth/logout", false, false, nil, []mcpParamBinding{}, []string{}),
+	)
+	// PATCH: meta-extraction postdates the generated spec; see
+	// .printing-press-patches.json (id: meta-extraction-command). A regen
+	// against the refreshed openapi.json should supersede this entry.
+	s.AddTool(
+		mcplib.NewTool("meta-extract",
+			mcplib.WithDescription("Preview what PriceBuddy would scrape from a product URL without saving anything. Required: url. Returns the extracted title, price, image, description, availability, and the matched store. The server auto-matches a store config by URL domain. Use this to validate a URL or store before creating a product. Requires a token with the meta-extraction:extract ability."),
+			mcplib.WithString("url", mcplib.Required(), mcplib.Description("Product URL to extract metadata from")),
+			mcplib.WithReadOnlyHintAnnotation(true),
+			mcplib.WithDestructiveHintAnnotation(false),
+			mcplib.WithOpenWorldHintAnnotation(true),
+		),
+		makeAPIHandler("POST", "/meta-extraction", true, false, nil, []mcpParamBinding{{PublicName: "url", WireName: "url", Location: "body"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("product-sources_create",

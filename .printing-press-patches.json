@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "applied_at": "2026-06-19",
+  "base_run_id": "20260602-230909",
+  "base_printing_press_version": "4.19.1",
+  "patches": [
+    {
+      "id": "meta-extraction-command",
+      "summary": "Add a hand-written `meta-extract` CLI command and matching `meta-extract` MCP tool wrapping POST /meta-extraction.",
+      "reason": "The endpoint was added to PriceBuddy after this CLI's spec was generated (2026-06-02), so it was absent from the generated tree. Lets users/agents preview a URL's scraped title/price/image/availability and test a store scrape-strategy override without persisting anything.",
+      "files": [
+        "internal/cli/meta_extract.go",
+        "internal/cli/meta_extract_test.go",
+        "internal/cli/root.go",
+        "internal/mcp/tools.go",
+        "openapi.json"
+      ],
+      "validated_outcome": "go test ./... passes; live POST to http://price-buddy.lndo.site/api/meta-extraction returns HTTP 401 unauthenticated (path/method/auth wiring confirmed); --dry-run emits the correct envelope. openapi.json refreshed from the live /docs/api.json now includes /meta-extraction.",
+      "deferred_to_upstream": [
+        {
+          "feature": "Regenerate the CLI from the refreshed openapi.json (now contains POST /meta-extraction) so the command and MCP tool are produced natively.",
+          "reason": "Pure spec-drift bridge: the endpoint is standard and now documented in the spec; a regen supersedes this hand-written command. The static tools-manifest.json / mcp-descriptions.json doc artifacts were intentionally left stale (not read at runtime) and will be regenerated."
+        }
+      ]
+    },
+    {
+      "id": "product-schedule-commands",
+      "summary": "Add `products pause|resume|set-interval|notify-in-stock` commands for the per-product schedule/notification fields (paused, refresh_interval, notify_in_stock) now writable on PUT /products/{id}.",
+      "reason": "These fields were added to the product update API after this CLI's spec was generated. The API requires `title` and `image` on every PUT (UpdateProductRequest), so each command does a read-modify-write (GET the product, then PUT title+image plus the changed field). refresh_interval is validated locally against the allowed seconds set to avoid a 422 round-trip.",
+      "files": [
+        "internal/cli/products_schedule.go",
+        "internal/cli/products_schedule_test.go",
+        "internal/cli/products.go",
+        "openapi.json"
+      ],
+      "validated_outcome": "go test ./... passes; live PUTs against http://price-buddy.lndo.site/api/products/4 confirmed paused/refresh_interval/notify_in_stock persist (and next_check_at auto-populates when an interval is set); invalid interval is rejected client-side with no PUT; product restored to baseline afterward.",
+      "deferred_to_upstream": [
+        {
+          "feature": "Native generation of these flags on `products update` once the CLI is regenerated from the refreshed spec.",
+          "reason": "A regen would surface paused/notify_in_stock/refresh_interval on the generated update command. The dedicated verbs remain useful ergonomics. No MCP tools were added (the read-modify-write shape does not fit the generated makeAPIHandler single-request model)."
+        }
+      ]
+    },
+    {
+      "id": "product-insights-command",
+      "summary": "Add an `insights <product>` command wrapping GET /products/{id}?include=insights, with an agent JSON view and a human summary (deal verdict, percentile, store showdown, seasonality, target tracker).",
+      "reason": "Opt-in product insights were added to the detail API after this CLI's spec was generated; the list endpoint ignores the include param and the raw insights_cache column is hidden, so include=insights is the only exposure.",
+      "files": [
+        "internal/cli/insights.go",
+        "internal/cli/insights_test.go",
+        "internal/cli/root.go",
+        "openapi.json"
+      ],
+      "validated_outcome": "go test ./... passes; live GET against product 3 returns the full insights tree; --select insights.dealScore and the --plain human summary both render correctly.",
+      "deferred_to_upstream": [
+        {
+          "feature": "An MCP tool for insights once makeAPIHandler can inject a fixed query param (include=insights), or via a bespoke handler.",
+          "reason": "The generated makeAPIHandler builds query params only from caller-supplied args, so it cannot force include=insights; deferred rather than hand-rolling a custom MCP handler."
+        }
+      ]
+    }
+  ]
+}

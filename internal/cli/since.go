@@ -11,7 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/jez500/price-buddy-cli/internal/cliutil"
+	"github.com/jez500/pricebuddy-cli/internal/cliutil"
 )
 
 type moverRow struct {

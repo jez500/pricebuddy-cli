@@ -12,8 +12,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/jez500/price-buddy-cli/internal/client"
-	"github.com/jez500/price-buddy-cli/internal/config"
+	"github.com/jez500/pricebuddy-cli/internal/client"
+	"github.com/jez500/pricebuddy-cli/internal/config"
 	"github.com/spf13/cobra"
 )
 
@@ -255,6 +255,8 @@ See README.md or the bundled SKILL.md for recipes.`,
 	rootCmd.AddCommand(newExportCmd(flags))
 	rootCmd.AddCommand(newImportCmd(flags))
 	rootCmd.AddCommand(newSearchCmd(flags))
+	rootCmd.AddCommand(newMetaExtractCmd(flags))
+	rootCmd.AddCommand(newInsightsCmd(flags))
 	rootCmd.AddCommand(newSyncCmd(flags))
 	rootCmd.AddCommand(newTailCmd(flags))
 	rootCmd.AddCommand(newAnalyticsCmd(flags))

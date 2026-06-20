@@ -20,5 +20,10 @@ func newProductsCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newProductsDetailCmd(flags))
 	cmd.AddCommand(newProductsPaginationCmd(flags))
 	cmd.AddCommand(newProductsUpdateCmd(flags))
+	// PATCH: per-product schedule/notification writes — see products_schedule.go
+	cmd.AddCommand(newProductsPauseCmd(flags))
+	cmd.AddCommand(newProductsResumeCmd(flags))
+	cmd.AddCommand(newProductsSetIntervalCmd(flags))
+	cmd.AddCommand(newProductsNotifyInStockCmd(flags))
 	return cmd
 }

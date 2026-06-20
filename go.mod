@@ -1,4 +1,4 @@
-module github.com/jez500/price-buddy-cli
+module github.com/jez500/pricebuddy-cli
 
 go 1.26.3
 

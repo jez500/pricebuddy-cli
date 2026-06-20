@@ -6,7 +6,7 @@
     },
     "servers": [
         {
-            "url": "http:\/\/pricebuddy.local\/api"
+            "url": "http:\/\/price-buddy.lndo.site\/api"
         }
     ],
     "tags": [
@@ -21,6 +21,9 @@
         },
         {
             "name": "Tag"
+        },
+        {
+            "name": "MetaExtraction"
         }
     ],
     "security": [
@@ -29,6 +32,51 @@
         }
     ],
     "paths": {
+        "\/meta-extraction": {
+            "post": {
+                "operationId": "meta-extraction",
+                "summary": "Extract meta data from a URL",
+                "tags": [
+                    "MetaExtraction"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/MetaExtractionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MetaExtractionResource`",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/MetaExtractionResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            }
+        },
         "\/product-sources\/search\/{query}": {
             "get": {
                 "operationId": "product-sources.search-all",
@@ -580,7 +628,7 @@
                                             ]
                                         },
                                         {
-                                            "type": "object"
+                                            "type": "string"
                                         }
                                     ]
                                 }
@@ -1218,6 +1266,30 @@
                     },
                     "create_store": {
                         "type": "boolean"
+                    },
+                    "notify_in_stock": {
+                        "type": "boolean"
+                    },
+                    "paused": {
+                        "type": "boolean"
+                    },
+                    "refresh_interval": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "enum": [
+                            "300",
+                            "600",
+                            "900",
+                            "1800",
+                            "3600",
+                            "7200",
+                            "14400",
+                            "21600",
+                            "43200",
+                            "86400"
+                        ]
                     }
                 },
                 "required": [
@@ -1370,7 +1442,7 @@
                             "null"
                         ],
                         "enum": [
-                            "1"
+                            ""
                         ]
                     },
                     "settings": {
@@ -1553,7 +1625,7 @@
                             "null"
                         ],
                         "enum": [
-                            "1"
+                            ""
                         ]
                     }
                 },
@@ -1578,6 +1650,203 @@
                     "password"
                 ],
                 "title": "LoginRequest"
+            },
+            "MetaExtractionRequest": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "maxLength": 255
+                            },
+                            "domains": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "domain": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "settings": {
+                                "type": "object",
+                                "properties": {
+                                    "scraper_service": {
+                                        "type": "string",
+                                        "enum": [
+                                            "http",
+                                            "api"
+                                        ]
+                                    },
+                                    "scraper_service_settings": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "cookies": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "locale_settings": {
+                                        "type": "object",
+                                        "properties": {
+                                            "locale": {
+                                                "type": "string"
+                                            },
+                                            "currency": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "scrape_strategy": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "schema_org",
+                                                    "selector",
+                                                    "xpath",
+                                                    "regex",
+                                                    "json"
+                                                ]
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "prepend": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "append": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "price": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "schema_org",
+                                                    "selector",
+                                                    "xpath",
+                                                    "regex",
+                                                    "json"
+                                                ]
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "prepend": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "append": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "image": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "schema_org",
+                                                    "selector",
+                                                    "xpath",
+                                                    "regex",
+                                                    "json"
+                                                ]
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "prepend": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "append": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "url"
+                ],
+                "title": "MetaExtractionRequest"
+            },
+            "MetaExtractionResource": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "availability": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#\/components\/schemas\/StoreResource"
+                        }
+                    }
+                },
+                "required": [
+                    "title",
+                    "price",
+                    "image",
+                    "description",
+                    "availability",
+                    "store"
+                ],
+                "title": "MetaExtractionResource"
             },
             "ProductSourceResultsTransformer": {
                 "type": "object",
@@ -1722,6 +1991,25 @@
                             "null"
                         ]
                     },
+                    "notify_in_stock": {
+                        "type": "boolean"
+                    },
+                    "refresh_interval": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "next_check_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "paused": {
+                        "type": "boolean"
+                    },
                     "favourite": {
                         "type": "boolean"
                     },
@@ -1767,6 +2055,188 @@
                     },
                     "user": {
                         "$ref": "#\/components\/schemas\/UserResource"
+                    },
+                    "insights": {
+                        "anyOf": [
+                            {
+                                "type": "array",
+                                "items": {}
+                            },
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "dailyBest": {
+                                        "type": "string"
+                                    },
+                                    "bestPrice": {
+                                        "type": "number"
+                                    },
+                                    "bestStore": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "stats": {
+                                        "type": "object",
+                                        "properties": {
+                                            "lowest": {
+                                                "type": "number"
+                                            },
+                                            "lowestDate": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "lowestStore": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "highest": {
+                                                "type": "number"
+                                            },
+                                            "highestDate": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "average": {
+                                                "type": "number"
+                                            },
+                                            "current": {
+                                                "type": "number"
+                                            },
+                                            "percentVsAverage": {
+                                                "type": "number"
+                                            }
+                                        },
+                                        "required": [
+                                            "lowest",
+                                            "lowestDate",
+                                            "lowestStore",
+                                            "highest",
+                                            "highestDate",
+                                            "average",
+                                            "current",
+                                            "percentVsAverage"
+                                        ]
+                                    },
+                                    "percentile": {
+                                        "type": "object",
+                                        "properties": {
+                                            "beatFraction": {
+                                                "type": "number"
+                                            },
+                                            "percentCheaperThan": {
+                                                "type": "integer"
+                                            }
+                                        },
+                                        "required": [
+                                            "beatFraction",
+                                            "percentCheaperThan"
+                                        ]
+                                    },
+                                    "dealScore": {
+                                        "type": "object",
+                                        "properties": {
+                                            "score": {
+                                                "type": "number"
+                                            },
+                                            "verdictKey": {
+                                                "type": "string"
+                                            },
+                                            "verdict": {
+                                                "type": "string"
+                                            },
+                                            "isAllTimeLow": {
+                                                "type": "boolean"
+                                            },
+                                            "lowConfidence": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": [
+                                            "score",
+                                            "verdictKey",
+                                            "verdict",
+                                            "isAllTimeLow",
+                                            "lowConfidence"
+                                        ]
+                                    },
+                                    "distribution": {
+                                        "type": "object",
+                                        "properties": {
+                                            "bins": {
+                                                "type": "object"
+                                            },
+                                            "currentBinPercent": {
+                                                "type": "integer"
+                                            }
+                                        },
+                                        "required": [
+                                            "bins",
+                                            "currentBinPercent"
+                                        ]
+                                    },
+                                    "dropEvents": {
+                                        "type": "string"
+                                    },
+                                    "storeShowdown": {
+                                        "type": "string"
+                                    },
+                                    "seasonality": {
+                                        "type": "object",
+                                        "properties": {
+                                            "monthlyAverages": {
+                                                "type": "object"
+                                            },
+                                            "cheapestMonths": {
+                                                "type": "object"
+                                            },
+                                            "hasEnoughData": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": [
+                                            "monthlyAverages",
+                                            "cheapestMonths",
+                                            "hasEnoughData"
+                                        ]
+                                    },
+                                    "availability": {
+                                        "type": "string"
+                                    },
+                                    "targetTracker": {
+                                        "type": "string"
+                                    },
+                                    "hasEnoughData": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "dailyBest",
+                                    "bestPrice",
+                                    "bestStore",
+                                    "stats",
+                                    "percentile",
+                                    "dealScore",
+                                    "distribution",
+                                    "dropEvents",
+                                    "storeShowdown",
+                                    "seasonality",
+                                    "availability",
+                                    "targetTracker",
+                                    "hasEnoughData"
+                                ]
+                            }
+                        ]
                     }
                 },
                 "required": [
@@ -1779,6 +2249,10 @@
                     "current_price",
                     "notify_price",
                     "notify_percent",
+                    "notify_in_stock",
+                    "refresh_interval",
+                    "next_check_at",
+                    "paused",
                     "favourite",
                     "only_official",
                     "price_cache",
@@ -1787,7 +2261,8 @@
                     "created_at",
                     "updated_at",
                     "tags",
-                    "user"
+                    "user",
+                    "insights"
                 ],
                 "title": "ProductTransformer"
             },
@@ -1823,6 +2298,20 @@
                             "null"
                         ],
                         "items": {}
+                    },
+                    "scrape_settings": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Exposed as `scrape_settings` in the API; the model attribute is `scrape_strategy`.\nThe name differs intentionally to keep the public contract stable."
+                    },
+                    "settings": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     }
                 },
                 "required": [
@@ -1830,7 +2319,9 @@
                     "name",
                     "slug",
                     "initials",
-                    "domains"
+                    "domains",
+                    "scrape_settings",
+                    "settings"
                 ],
                 "title": "StoreResource"
             },
@@ -1861,10 +2352,9 @@
                     },
                     "scrape_strategy": {
                         "type": [
-                            "array",
+                            "string",
                             "null"
-                        ],
-                        "items": {}
+                        ]
                     },
                     "settings": {
                         "type": [
@@ -2020,6 +2510,30 @@
                             "boolean",
                             "null"
                         ]
+                    },
+                    "notify_in_stock": {
+                        "type": "boolean"
+                    },
+                    "paused": {
+                        "type": "boolean"
+                    },
+                    "refresh_interval": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "enum": [
+                            "300",
+                            "600",
+                            "900",
+                            "1800",
+                            "3600",
+                            "7200",
+                            "14400",
+                            "21600",
+                            "43200",
+                            "86400"
+                        ]
                     }
                 },
                 "required": [
@@ -2137,7 +2651,7 @@
                     "user_id": {
                         "type": "integer",
                         "enum": [
-                            "1"
+                            ""
                         ]
                     },
                     "settings": {
@@ -2252,7 +2766,7 @@
                     "user_id": {
                         "type": "integer",
                         "enum": [
-                            "1"
+                            ""
                         ]
                     }
                 },

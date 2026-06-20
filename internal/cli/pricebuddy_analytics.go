@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jez500/price-buddy-cli/internal/store"
+	"github.com/jez500/pricebuddy-cli/internal/store"
 )
 
 // flexFloat tolerates a JSON value that may arrive as a number or as a

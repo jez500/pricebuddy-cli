@@ -13,7 +13,7 @@ metadata:
     install:
       - kind: go
         bins: [pricebuddy]
-        module: github.com/jez500/price-buddy-cli/cmd/pricebuddy
+        module: github.com/jez500/pricebuddy-cli/cmd/pricebuddy
 ---
 
 # PriceBuddy — Printing Press CLI
@@ -24,12 +24,12 @@ This skill drives the `pricebuddy` binary. **You must verify the CLI is installe
 
 1. Install via Go (requires Go 1.26.3 or newer):
    ```bash
-   go install github.com/jez500/price-buddy-cli/cmd/pricebuddy@latest
+   go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy@latest
    ```
 2. Verify: `pricebuddy --version`
 3. Ensure `$GOPATH/bin` (or `$HOME/go/bin`) is on `$PATH`.
 
-Alternatively, download a pre-built binary from the [latest release](https://github.com/jez500/price-buddy-cli/releases/latest), or build from source with `make build`.
+Alternatively, download a pre-built binary from the [latest release](https://github.com/jez500/pricebuddy-cli/releases/latest), or build from source with `make build`.
 
 If `--version` reports "command not found" after install, the install step did not put the binary on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
@@ -96,6 +96,14 @@ These capabilities aren't available in any other tool for this API.
 
 ## Command Reference
 
+**insights** — Server-computed buy/wait verdict for a product
+
+- `pricebuddy insights <product>` — Deal-score verdict, percentile vs own history, per-store win rates, cheapest months, and notify-target progress (GET `/products/{id}?include=insights`). Numeric id or title substring. `--plain` for a human summary, `--agent` for the JSON tree, e.g. `--select insights.dealScore`.
+
+**meta-extract** — Preview a URL without saving
+
+- `pricebuddy meta-extract <url>` — Extract title, price, image, description and availability from a product URL without persisting anything (`--store-file` to test a scrape strategy, `--stdin` for a full JSON body). Needs the `meta-extraction:extract` token ability.
+
 **pricebuddy-auth** — Manage pricebuddy auth
 
 - `pricebuddy pricebuddy-auth login` — Login
@@ -117,6 +125,9 @@ These capabilities aren't available in any other tool for this API.
 - `pricebuddy products detail` — Show Product
 - `pricebuddy products pagination` — List of Products
 - `pricebuddy products update` — Update Product
+- `pricebuddy products pause <id>` / `resume <id>` — Pause/resume price checks
+- `pricebuddy products set-interval <id> <seconds>` — Custom check interval (`--clear` to follow the global schedule)
+- `pricebuddy products notify-in-stock <id> <on|off>` — Toggle back-in-stock notifications
 
 **stores** — Manage stores
 
@@ -285,7 +296,7 @@ Parse `$ARGUMENTS`:
 
 1. Install the MCP server:
    ```bash
-   go install github.com/jez500/price-buddy-cli/cmd/pricebuddy-mcp@latest
+   go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy-mcp@latest
    ```
 2. Register with Claude Code:
    ```bash

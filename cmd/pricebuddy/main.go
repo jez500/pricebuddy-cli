@@ -6,7 +6,7 @@ package main
 import (
 	"os"
 
-	"github.com/jez500/price-buddy-cli/internal/cli"
+	"github.com/jez500/pricebuddy-cli/internal/cli"
 )
 
 func main() {

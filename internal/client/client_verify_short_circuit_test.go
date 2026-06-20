@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jez500/price-buddy-cli/internal/config"
+	"github.com/jez500/pricebuddy-cli/internal/config"
 )
 
 // recordingRoundTripper counts how many times its RoundTrip method is

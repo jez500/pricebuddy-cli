@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jez500/price-buddy-cli/internal/store"
+	"github.com/jez500/pricebuddy-cli/internal/store"
 	"github.com/spf13/cobra"
 )
 
