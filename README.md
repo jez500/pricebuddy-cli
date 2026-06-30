@@ -1,15 +1,44 @@
 # PriceBuddy CLI
 
-**Every PriceBuddy product, store, and tag from the command line — plus a local price-history brain (deals, drops, watch, lowest) the web UI can't script.**
+Command-line access for [PriceBuddy](https://github.com/jez500/pricebuddy), the open source, self-hosted price tracker.
 
-Mirrors the full PriceBuddy REST API (products, stores, product-sources, tags, auth) with agent-native JSON output, then adds a local SQLite store and price-analytics commands built on the daily price history embedded in every product. Ask 'what's on sale', 'what dropped this week', or 'is this its lowest ever' in one call, offline, with zero extra API load.
+PriceBuddy is great when you want a web UI for tracking products, comparing stores, and getting notified when something hits the right price. This CLI gives the same system a fast shell interface: useful for humans who live in terminals, and even better for agents that need structured, scriptable access to a PriceBuddy instance.
+
+Use it to search your tracked products, inspect price history, test product URLs, sync a local mirror, ask whether something is actually a good deal, or expose PriceBuddy to Claude Desktop through MCP.
+
+## What it can do
+
+- Talk to the PriceBuddy REST API for products, stores, product sources, tags, auth, analytics, exports and imports.
+- Keep a local SQLite mirror so common searches and price-history questions can run quickly, with less API traffic.
+- Turn PriceBuddy's price history into useful answers: deals, drops, lows, trends, target progress and buy/wait insight.
+- Emit clean JSON for scripts and agents with `--agent`, `--json` and `--select`.
+- Dry-run writes before sending them, and require explicit confirmation for destructive actions.
+- Run as an MCP server, including a one-click Claude Desktop `.mcpb` bundle.
 
 ## Install
 
-### Go install (requires Go 1.26.3 or newer)
+### Go install
+
+Requires Go 1.26.3 or newer.
 
 ```bash
 go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy@latest
+```
+
+### Pre-built binary
+
+Download a binary for your platform from the [latest release](https://github.com/jez500/pricebuddy-cli/releases/latest).
+
+On macOS, clear the Gatekeeper quarantine:
+
+```bash
+xattr -d com.apple.quarantine <binary>
+```
+
+On Linux and macOS, make it executable:
+
+```bash
+chmod +x <binary>
 ```
 
 ### Build from source
@@ -18,36 +47,128 @@ go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy@latest
 git clone https://github.com/jez500/pricebuddy-cli.git
 cd pricebuddy-cli
 make build      # produces ./bin/pricebuddy
-# or: make install   (installs to $GOBIN)
+# or: make install
 ```
 
-### Pre-built binary
+## Connect to PriceBuddy
 
-Download a pre-built binary for your platform from the [latest release](https://github.com/jez500/pricebuddy-cli/releases/latest). On macOS, clear the Gatekeeper quarantine: `xattr -d com.apple.quarantine <binary>`. On Unix, mark it executable: `chmod +x <binary>`.
+Point the CLI at your PriceBuddy API and provide a Laravel Sanctum personal access token.
+
+```bash
+export PRICEBUDDY_BASE_URL="https://pricebuddy.example.com/api"
+export PRICEBUDDY_API_TOKEN="pb_your_token_here"
+
+pricebuddy doctor
+```
+
+You can also log in with your PriceBuddy email/password and let the API issue a token:
+
+```bash
+pricebuddy pricebuddy-auth login --email user@example.com --password '...'
+```
+
+## Quick start
+
+```bash
+# Check config, auth and API connectivity
+pricebuddy doctor
+
+# Pull products, stores, sources and tags into the local mirror
+pricebuddy sync
+
+# Show tracked products that have crossed their notify threshold
+pricebuddy deals --agent
+
+# Ask whether product 3 looks like a buy right now
+pricebuddy insights 3 --plain
+
+# Show every tracked product that dropped in the last week
+pricebuddy drops --days 7 --json
+```
+
+## A few useful examples
+
+### "Is anything worth buying today?"
+
+```bash
+pricebuddy deals --agent --select id,title,current_price,notify_price,url
+```
+
+Returns agent-readable JSON for products that have hit your target price.
+
+### "Is this actually the lowest price?"
+
+```bash
+pricebuddy lowest 12
+pricebuddy history 12 --agent --select points.date,points.price
+```
+
+Use `lowest` for the answer and `history` when you want the curve behind it.
+
+### "What changed this week?"
+
+```bash
+pricebuddy since 7d --agent
+pricebuddy drops --days 7 --json
+```
+
+Good for weekly digests, Slack reports, or an agent deciding what to surface.
+
+### "Can PriceBuddy read this product page?"
+
+```bash
+pricebuddy meta-extract https://example.com/product --agent
+```
+
+Extracts title, price, image, description and availability without creating a product. Add `--store-file strategy.json` to test a custom scrape strategy before saving it.
+
+### "Find and track something new"
+
+```bash
+pricebuddy product-sources search-all "ipad" --json
+pricebuddy products create --title "iPad" --url "https://example.com/ipad" --agent
+```
+
+Search configured product sources, then create a tracked product from the shell.
+
+## Built for agents
+
+Most CLIs are friendly to humans and awkward for agents. PriceBuddy CLI tries to be both.
+
+Use `--agent` when another program is calling it. It switches to JSON, removes colour and formatting, avoids prompts, and keeps output compact.
+
+```bash
+pricebuddy products pagination --agent --select id,title,current_price
+```
+
+Other agent-friendly behaviour:
+
+- `--dry-run` previews API writes without sending them.
+- `--select` returns only the fields you need.
+- Errors go to stderr and use stable exit codes.
+- Local search can use the synced SQLite mirror with `--data-source local`.
+- Mutating commands can use `--yes --no-input` once the caller has inspected the side effects.
 
 ## Use with Claude Desktop
 
-This CLI ships an [MCPB](https://github.com/modelcontextprotocol/mcpb) bundle — Claude Desktop's standard format for one-click MCP extension installs (no JSON config required).
-
-To install:
+PriceBuddy CLI ships an [MCPB](https://github.com/modelcontextprotocol/mcpb) bundle for Claude Desktop. It lets Claude call PriceBuddy tools without hand-editing JSON config.
 
 1. Download the `.mcpb` for your platform from the [latest release](https://github.com/jez500/pricebuddy-cli/releases/latest).
-2. Double-click the `.mcpb` file. Claude Desktop opens and walks you through the install.
-3. Fill in `PRICEBUDDY_API_TOKEN` when Claude Desktop prompts you.
+2. Double-click it and follow Claude Desktop's install flow.
+3. Provide `PRICEBUDDY_API_TOKEN` when prompted.
 
-Requires Claude Desktop 1.0.0 or later. Pre-built bundles ship for macOS Apple Silicon (`darwin-arm64`) and Windows (`amd64`, `arm64`); for other platforms, use the manual config below.
+Requires Claude Desktop 1.0.0 or later. Pre-built bundles currently ship for macOS Apple Silicon and Windows amd64/arm64.
 
 <details>
-<summary>Manual JSON config (advanced)</summary>
+<summary>Manual MCP config</summary>
 
-If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install the MCP binary and configure it manually.
-
+Install the MCP server binary:
 
 ```bash
 go install github.com/jez500/pricebuddy-cli/cmd/pricebuddy-mcp@latest
 ```
 
-Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+Add it to Claude Desktop's config:
 
 ```json
 {
@@ -55,7 +176,8 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
     "pricebuddy": {
       "command": "pricebuddy-mcp",
       "env": {
-        "PRICEBUDDY_API_TOKEN": "<your-key>"
+        "PRICEBUDDY_BASE_URL": "https://pricebuddy.example.com/api",
+        "PRICEBUDDY_API_TOKEN": "<your-token>"
       }
     }
   }
@@ -64,295 +186,30 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 </details>
 
-## Authentication
+## Documentation
 
-PriceBuddy uses a bearer token (Laravel Sanctum personal access token). Set PRICEBUDDY_API_TOKEN to a token you created in the app, or run `pricebuddy auth login` with your email/password to issue one. Point the CLI at your instance with PRICEBUDDY_BASE_URL (e.g. http://price-buddy.lndo.site/api).
+The full CLI guide, command groups, output formats, configuration notes, release process and troubleshooting live in the PriceBuddy docs:
 
-## Quick Start
+- [PriceBuddy CLI documentation](https://pricebuddy.jez.me/cli.html)
+- [PriceBuddy REST API documentation](https://pricebuddy.jez.me/api.html)
+- [PriceBuddy project](https://github.com/jez500/pricebuddy)
 
-```bash
-# verify PRICEBUDDY_BASE_URL + PRICEBUDDY_API_TOKEN and that the server is reachable
-pricebuddy doctor
-
-# pull your products, stores, sources, and tags into the local mirror
-pricebuddy sync
-
-# see which tracked products are on sale right now
-pricebuddy deals
-
-# inspect one product's price curve over time
-pricebuddy history 1
-
-# report everything that fell in the last week
-pricebuddy drops --days 7
-
-```
-
-## Unique Features
-
-These capabilities aren't available in any other tool for this API.
-
-### Local price intelligence
-- **`history`** — View a product's full daily price history as a time series with min/max/avg, current, and trend.
-
-  _Reach for this to reason about one product's price over time instead of parsing nested price_cache yourself._
-
-  ```bash
-  pricebuddy history 1 --agent --select points.date,points.price
-  ```
-- **`deals`** — Surface tracked products whose current price is at or below their notify_price / notify_percent threshold.
-
-  _Use for 'is anything I track on sale right now' without paging the API per product._
-
-  ```bash
-  pricebuddy deals --agent
-  ```
-- **`drops`** — Find products whose price fell over the last N days, using embedded history across the whole watch list at once.
-
-  _Use for a time-windowed 'what fell this week' report; use deals for threshold buy-signals._
-
-  ```bash
-  pricebuddy drops --days 7 --agent
-  ```
-- **`watch`** — Review favourited products with current price and distance to each notify target, sorted by closeness to trigger.
-
-  _Use to glance at your starred items and see which are closest to firing an alert._
-
-  ```bash
-  pricebuddy watch --json
-  ```
-- **`lowest`** — Compute the historical minimum per store and flag whether the current price matches the lowest ever seen.
-
-  _Use to judge whether the current price is actually a good deal versus its own history._
-
-  ```bash
-  pricebuddy lowest 1
-  ```
-- **`since`** — Digest of price moves across all tracked products since a time window (e.g. 7d, 2w).
-
-  _Use for a recent-activity summary; use history for one product's full curve._
-
-  ```bash
-  pricebuddy since 7d --agent
-  ```
-
-## Recipes
-
-
-### What's on sale right now
-
-```bash
-pricebuddy deals --agent
-```
-
-Lists tracked products at or below their notify threshold in agent-readable JSON.
-
-### Just the price series
-
-```bash
-pricebuddy history 1 --agent --select points.date,points.price
-```
-
-Returns only the date/price points for product 1, dropping the verbose per-store envelope.
-
-### Weekly drop report
-
-```bash
-pricebuddy drops --days 7 --json
-```
-
-Every product whose price fell in the last seven days.
-
-### Find a new source to track
-
-```bash
-pricebuddy product-sources search-all ipad --json
-```
-
-Search the configured product sources for a query.
-
-### Offline full-text search
-
-```bash
-pricebuddy search ipad --data-source local
-```
-
-Search the synced local mirror with no API call.
-
-### Preview a URL before tracking it
-
-```bash
-pricebuddy meta-extract https://example.com/product --agent
-```
-
-Returns the title, price, image, description and availability PriceBuddy would scrape — without creating a product. Add `--store-file strategy.json` to dry-run a custom scrape strategy before saving the store.
-
-### Should I buy this now?
-
-```bash
-pricebuddy insights 3 --plain
-```
-
-Server-computed verdict for one product: deal score, current price vs its history (percentile, lowest/highest), per-store win rates, cheapest months, and target progress. Use `--agent` for the full JSON tree, or `--select insights.dealScore` for just the verdict.
-
-### Pause checks while something's out of stock
-
-```bash
-pricebuddy products pause 12
-pricebuddy products set-interval 12 3600   # or: --clear to follow the global schedule
-pricebuddy products resume 12
-```
-
-## Usage
-
-Run `pricebuddy --help` for the full command reference and flag list.
-
-## Commands
-
-### insights
-
-- **`pricebuddy insights <product>`** - Show server-computed price insights for a product: the deal-score buy/wait verdict, how the current price ranks against its own history (percentile), per-store win rates, cheapest months, and progress toward your notify target. Accepts a numeric id or a title substring. Add `--plain` for a human summary or `--agent` for the full JSON tree.
-
-### meta-extract
-
-- **`pricebuddy meta-extract <url>`** - Extract title, price, image, description and availability from a product URL without saving anything. Pass `--store-file <json>` to test a custom store scrape strategy, or `--stdin` to supply the full request body. Requires a token with the `meta-extraction:extract` ability.
-
-### pricebuddy-auth
-
-Manage pricebuddy auth
-
-- **`pricebuddy pricebuddy-auth login`** - Login
-- **`pricebuddy pricebuddy-auth logout`** - Logout
-
-### product-sources
-
-Manage product sources
-
-- **`pricebuddy product-sources create`** - Create Product Source
-- **`pricebuddy product-sources delete`** - Delete Product Source
-- **`pricebuddy product-sources detail`** - Show Product Source
-- **`pricebuddy product-sources pagination`** - List of Product Sources
-- **`pricebuddy product-sources search-all`** - Search all Product Sources
-- **`pricebuddy product-sources update`** - Update Product Source
-
-### products
-
-Manage products
-
-- **`pricebuddy products create`** - Create Product
-- **`pricebuddy products delete`** - Delete Product
-- **`pricebuddy products detail`** - Show Product
-- **`pricebuddy products pagination`** - List of Products
-- **`pricebuddy products update`** - Update Product
-- **`pricebuddy products pause <id>`** - Pause price checks for a product
-- **`pricebuddy products resume <id>`** - Resume price checks for a product
-- **`pricebuddy products set-interval <id> <seconds>`** - Set a custom check interval (or `--clear` to follow the global schedule)
-- **`pricebuddy products notify-in-stock <id> <on|off>`** - Toggle back-in-stock notifications
-
-### stores
-
-Manage stores
-
-- **`pricebuddy stores create`** - Create Store
-- **`pricebuddy stores delete`** - Delete Store
-- **`pricebuddy stores detail`** - Show Store
-- **`pricebuddy stores pagination`** - List of Stores
-- **`pricebuddy stores update`** - Update Store
-
-### tags
-
-Manage tags
-
-- **`pricebuddy tags create`** - Create Tag
-- **`pricebuddy tags delete`** - Delete Tag
-- **`pricebuddy tags detail`** - Show Tag
-- **`pricebuddy tags pagination`** - List of Tags
-- **`pricebuddy tags update`** - Update Tag
-
-
-## Output Formats
-
-```bash
-# Human-readable table (default in terminal, JSON when piped)
-pricebuddy pricebuddy-auth login --email user@example.com
-
-# JSON for scripting and agents
-pricebuddy pricebuddy-auth login --email user@example.com --json
-
-# Filter to specific fields
-pricebuddy pricebuddy-auth login --email user@example.com --json --select id,name,status
-
-# Dry run — show the request without sending
-pricebuddy pricebuddy-auth login --email user@example.com --dry-run
-
-# Agent mode — JSON + compact + no prompts in one flag
-pricebuddy pricebuddy-auth login --email user@example.com --agent
-```
-
-## Agent Usage
-
-This CLI is designed for AI agent consumption:
-
-- **Non-interactive** - never prompts, every input is a flag
-- **Pipeable** - `--json` output to stdout, errors to stderr
-- **Filterable** - `--select id,name` returns only fields you need
-- **Previewable** - `--dry-run` shows the request without sending
-- **Explicit retries** - add `--idempotent` to create retries and `--ignore-missing` to delete retries when a no-op success is acceptable
-- **Confirmable** - `--yes` for explicit confirmation of destructive actions
-- **Piped input** - write commands can accept structured input when their help lists `--stdin`
-- **Offline-friendly** - sync/search commands can use the local SQLite store when available
-- **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
-
-Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `7` rate limited, `10` config error.
-
-## Health Check
-
-```bash
-pricebuddy doctor
-```
-
-Verifies configuration, credentials, and connectivity to the API.
-
-## Configuration
-
-Config file: `~/.config/pricebuddy/config.toml`
-
-Static request headers can be configured under `headers`; per-command header overrides take precedence.
-
-Environment variables:
-
-| Name | Kind | Required | Description |
-| --- | --- | --- | --- |
-| `PRICEBUDDY_API_TOKEN` | per_call | Yes | Set to your API credential. |
-
-### agentcookie (optional)
-
-If you use agentcookie to sync secrets across machines, this CLI auto-adopts agentcookie-managed credentials with no extra setup. When the daemon writes to this CLI's config, `pricebuddy doctor` reports `agentcookie: detected` and `auth-status` labels the source as `agentcookie`. Skip this section if you don't use agentcookie - the CLI works the same as any other.
-
-## Releasing
-
-Releases are automated with [GoReleaser](https://goreleaser.com/) via GitHub Actions. Pushing a semver tag (`v*`) to `github.com/jez500/pricebuddy-cli` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which runs the tests and then builds and publishes cross-platform archives (`darwin`, `linux`, `windows` for `amd64`/`arm64`) plus `checksums.txt` to a new GitHub Release.
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-To preview the build locally without publishing:
-
-```bash
-goreleaser release --snapshot --clean
-```
+Run `pricebuddy --help` or `pricebuddy <command> --help` for the command reference generated by your installed version.
 
 ## Troubleshooting
-**Authentication errors (exit code 4)**
-- Run `pricebuddy doctor` to check credentials
-- Verify the environment variable is set: `echo $PRICEBUDDY_API_TOKEN`
-**Not found errors (exit code 3)**
-- Check the resource ID is correct
-- Run the `list` command to see available items
 
-### API-specific
-- **401 Unauthorized** — Set PRICEBUDDY_API_TOKEN to a valid Sanctum token, or run `pricebuddy auth login`.
-- **connection refused or 404 on every call** — Set PRICEBUDDY_BASE_URL to your instance API root, e.g. export PRICEBUDDY_BASE_URL=http://price-buddy.lndo.site/api
-- **history/deals/drops return nothing** — Run `pricebuddy sync` first to populate the local mirror.
+```bash
+pricebuddy doctor
+```
+
+Start there. It checks your API URL, token, config file and server connectivity.
+
+Common fixes:
+
+- `401 Unauthorized`: set `PRICEBUDDY_API_TOKEN` to a valid Sanctum token, or run `pricebuddy pricebuddy-auth login`.
+- Connection refused or API-wide 404s: check `PRICEBUDDY_BASE_URL`; it should point at the API root, for example `https://pricebuddy.example.com/api`.
+- Empty local analytics (`deals`, `drops`, `history`, `lowest`): run `pricebuddy sync` first.
+
+## License
+
+See the repository license.
