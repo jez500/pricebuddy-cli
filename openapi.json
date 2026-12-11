@@ -6,7 +6,7 @@
     },
     "servers": [
         {
-            "url": "http:\/\/price-buddy.lndo.site\/api"
+            "url": "http://price-buddy.lndo.site/api"
         }
     ],
     "tags": [
@@ -24,6 +24,9 @@
         },
         {
             "name": "MetaExtraction"
+        },
+        {
+            "name": "Client config"
         }
     ],
     "security": [
@@ -32,33 +35,81 @@
         }
     ],
     "paths": {
-        "\/meta-extraction": {
-            "post": {
-                "operationId": "meta-extraction",
-                "summary": "Extract meta data from a URL",
+        "/client-config": {
+            "get": {
+                "operationId": "client-config",
+                "description": "Returns the capabilities this instance supports and its application version.\nCached for a day; send If-None-Match to get a 304.\n\nThe payload is a hand-picked, literal allowlist of fields rather than a serialised\nsettings model or config dump. Endpoints like this accrete fields over time, and an\nautomatic serialisation is a classic route for leaking scraper keys or webhook URLs.\nAdd new fields here explicitly, never by looping over config or model attributes.",
+                "summary": "Client configuration",
                 "tags": [
-                    "MetaExtraction"
+                    "Client config"
                 ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application\/json": {
-                            "schema": {
-                                "$ref": "#\/components\/schemas\/MetaExtractionRequest"
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
-                        "description": "`MetaExtractionResource`",
+                        "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#\/components\/schemas\/MetaExtractionResource"
+                                            "type": "object",
+                                            "properties": {
+                                                "capabilities": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "products_filter_url": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "products_filter_search": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "products_current_url": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "products_sparse_fieldsets": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "products_tags": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "products_urls_manage": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "stores_filter_domain": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "products_filter_url",
+                                                        "products_filter_search",
+                                                        "products_current_url",
+                                                        "products_sparse_fieldsets",
+                                                        "products_tags",
+                                                        "products_urls_manage",
+                                                        "stores_filter_domain"
+                                                    ]
+                                                },
+                                                "limits": {
+                                                    "type": "object",
+                                                    "description": "Server-published ceilings, so clients set their own timeouts from the\ninstance's actual configuration instead of hardcoding a guess that drifts.",
+                                                    "properties": {
+                                                        "meta_extraction_timeout_seconds": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "meta_extraction_timeout_seconds"
+                                                    ]
+                                                },
+                                                "app_version": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "capabilities",
+                                                "limits",
+                                                "app_version"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -69,15 +120,57 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
-                    },
-                    "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/product-sources\/search\/{query}": {
+        "/meta-extraction": {
+            "post": {
+                "operationId": "meta-extraction",
+                "summary": "Extract meta data from a URL",
+                "tags": [
+                    "MetaExtraction"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MetaExtractionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MetaExtractionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MetaExtractionResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/product-sources/search/{query}": {
             "get": {
                 "operationId": "product-sources.search-all",
                 "summary": "Search all Product Sources",
@@ -98,14 +191,14 @@
                     "200": {
                         "description": "Array of `ProductSourceResultsTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#\/components\/schemas\/ProductSourceResultsTransformer"
+                                                "$ref": "#/components/schemas/ProductSourceResultsTransformer"
                                             }
                                         }
                                     },
@@ -117,12 +210,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/product-sources": {
+        "/product-sources": {
             "post": {
                 "operationId": "product-sources.create",
                 "summary": "Create Product Source",
@@ -132,9 +225,9 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/CreateProductSourceRequest"
+                                "$ref": "#/components/schemas/CreateProductSourceRequest"
                             }
                         }
                     }
@@ -143,12 +236,12 @@
                     "201": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#\/components\/schemas\/ProductSourceTransformer"
+                                            "$ref": "#/components/schemas/ProductSourceTransformer"
                                         },
                                         "message": {
                                             "type": "string",
@@ -166,10 +259,10 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -183,14 +276,14 @@
                     "200": {
                         "description": "Array of `ProductSourceTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#\/components\/schemas\/ProductSourceTransformer"
+                                                "$ref": "#/components/schemas/ProductSourceTransformer"
                                             }
                                         }
                                     },
@@ -202,14 +295,15 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/product-sources\/{id}": {
+        "/product-sources/{id}": {
             "put": {
                 "operationId": "product-sources.update",
+                "description": "`extraction_strategy` is merged into the stored strategy: send only the slots and keys\nto change. A null value clears `prepend`, `append` or `url_decode`. Other keys, such as\n`type` and `value`, do not accept null.",
                 "summary": "Update Product Source",
                 "tags": [
                     "ProductSource"
@@ -226,9 +320,9 @@
                 ],
                 "requestBody": {
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/UpdateProductSourceRequest"
+                                "$ref": "#/components/schemas/UpdateProductSourceRequest"
                             }
                         }
                     }
@@ -237,7 +331,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object"
                                 }
@@ -245,10 +339,10 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -272,7 +366,7 @@
                     "204": {
                         "description": "No content",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "array",
                                     "items": {
@@ -288,7 +382,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "string"
                                 }
@@ -296,10 +390,10 @@
                         }
                     },
                     "403": {
-                        "$ref": "#\/components\/responses\/AuthorizationException"
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             },
@@ -323,14 +417,14 @@
                     "200": {
                         "description": "`ProductSourceTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "anyOf": [
                                         {
                                             "type": "object",
                                             "properties": {
                                                 "data": {
-                                                    "$ref": "#\/components\/schemas\/ProductSourceTransformer"
+                                                    "$ref": "#/components/schemas/ProductSourceTransformer"
                                                 }
                                             },
                                             "required": [
@@ -346,12 +440,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/product-sources\/{id}\/search\/{query}": {
+        "/product-sources/{id}/search/{query}": {
             "get": {
                 "operationId": "product-sources.search",
                 "summary": "Search via Product Source",
@@ -380,7 +474,7 @@
                     "200": {
                         "description": "Array of `ProductSourceResultsTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "anyOf": [
                                         {
@@ -389,7 +483,7 @@
                                                 "data": {
                                                     "type": "array",
                                                     "items": {
-                                                        "$ref": "#\/components\/schemas\/ProductSourceResultsTransformer"
+                                                        "$ref": "#/components/schemas/ProductSourceResultsTransformer"
                                                     }
                                                 }
                                             },
@@ -406,12 +500,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/products": {
+        "/products": {
             "post": {
                 "operationId": "products.create",
                 "summary": "Create Product",
@@ -421,26 +515,26 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/CreateProductRequest"
+                                "$ref": "#/components/schemas/CreateProductRequest"
                             }
                         }
                     }
                 },
                 "responses": {
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "201": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#\/components\/schemas\/ProductTransformer"
+                                            "$ref": "#/components/schemas/ProductTransformer"
                                         },
                                         "message": {
                                             "type": "string",
@@ -458,7 +552,7 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             },
@@ -468,18 +562,68 @@
                 "tags": [
                     "Products"
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number of the results. Defaults to the first page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Products per page, between 1 and 100. Larger values are capped at 100. Defaults to 25.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filter[url]",
+                        "in": "query",
+                        "description": "Return products tracking this page URL. Matching is normalised: scheme, port, \"www.\", trailing slashes, casing and tracking parameters are ignored.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Return products whose title contains every whitespace-separated term, in any order. Matching is case-insensitive and partial. `%` and `_` are literal. An empty value returns every product. More than 10 terms is a 422.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[segment]",
+                        "in": "query",
+                        "description": "Return the products of one tab of the products list: `all`, `good` (good to buy), `lowest` (at the lowest price), `pricey`, `alerts` (has an alert), `attention` (needs attention) or `paused`. Another value is a 422.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "current_url",
+                        "in": "query",
+                        "description": "Raw URL of the page being viewed. When supplied, each price_cache entry gains an `is_current` boolean.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Array of `ProductTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#\/components\/schemas\/ProductTransformer"
+                                                "$ref": "#/components/schemas/ProductTransformer"
                                             }
                                         }
                                     },
@@ -491,12 +635,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/products\/{id}": {
+        "/products/{id}": {
             "put": {
                 "operationId": "products.update",
                 "summary": "Update Product",
@@ -516,9 +660,9 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/UpdateProductRequest"
+                                "$ref": "#/components/schemas/UpdateProductRequest"
                             }
                         }
                     }
@@ -527,7 +671,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object"
                                 }
@@ -535,10 +679,10 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -562,7 +706,7 @@
                     "204": {
                         "description": "No content",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "array",
                                     "items": {
@@ -578,7 +722,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "string"
                                 }
@@ -586,10 +730,10 @@
                         }
                     },
                     "403": {
-                        "$ref": "#\/components\/responses\/AuthorizationException"
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             },
@@ -607,20 +751,28 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "current_url",
+                        "in": "query",
+                        "description": "Raw URL of the page being viewed. When supplied, each price_cache entry gains an `is_current` boolean, true for the listing matching this page.",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "`ProductTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "anyOf": [
                                         {
                                             "type": "object",
                                             "properties": {
                                                 "data": {
-                                                    "$ref": "#\/components\/schemas\/ProductTransformer"
+                                                    "$ref": "#/components/schemas/ProductTransformer"
                                                 }
                                             },
                                             "required": [
@@ -636,12 +788,380 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/stores": {
+        "/products/{id}/urls": {
+            "post": {
+                "operationId": "products.add-urls",
+                "description": "Queues each URL to be scraped and added to the product in the background. URLs that\nare not valid, repeat an earlier URL in the list, or are already on the product are\nreturned in `skipped` with a reason (`invalid`, `duplicate` or `existing`). A URL\nthat is queued can still fail later, for example when the page has no price. The\nuser then gets a \"URL not added\" notification.",
+                "summary": "Add URLs to Product",
+                "tags": [
+                    "Products"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddProductUrlsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "queued": {
+                                                    "type": "array",
+                                                    "prefixItems": [
+                                                        {
+                                                            "type": "string"
+                                                        }
+                                                    ],
+                                                    "minItems": 1,
+                                                    "maxItems": 1,
+                                                    "additionalItems": false
+                                                },
+                                                "skipped": {
+                                                    "type": "array",
+                                                    "prefixItems": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reason": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "invalid"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "url",
+                                                                "reason"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reason": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "duplicate"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "url",
+                                                                "reason"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reason": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "existing"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "url",
+                                                                "reason"
+                                                            ]
+                                                        }
+                                                    ],
+                                                    "minItems": 3,
+                                                    "maxItems": 3,
+                                                    "additionalItems": false
+                                                }
+                                            },
+                                            "required": [
+                                                "queued",
+                                                "skipped"
+                                            ]
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/products/{id}/urls/{urlId}": {
+            "put": {
+                "operationId": "products.update-url",
+                "description": "Updates one of the product's listings. Send `url` to point the listing at a new\npage, or `price_factor` to change the multiplier its prices are scaled by; at\nleast one of the two is required.\n\nThe update is synchronous: a changed `url` scrapes the new page before the\nresponse is sent, which can take up to 30 seconds. The scrape and the factor\nupdate run in one transaction, so a failed URL change saves nothing \u2014 a page\nthat cannot be resolved, or whose page no longer lists the stored variant,\nreturns a 422 on `url` and leaves the listing exactly as it was. A sent\n`price_factor` recalculates the listing's stored prices before the response.",
+                "summary": "Edit Product URL",
+                "tags": [
+                    "Products"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "urlId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProductUrlRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "products.delete-url",
+                "description": "Removes one of the product's listings. Deleting a listing also deletes\nevery price recorded for it, and the product's price cache is refreshed\nbefore the response is sent.",
+                "summary": "Delete Product URL",
+                "tags": [
+                    "Products"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "urlId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "minItems": 0,
+                                    "maxItems": 0,
+                                    "additionalItems": false
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/products/{id}/tags": {
+            "put": {
+                "operationId": "products.sync-tags",
+                "description": "Replaces the product's tags with the given tag ids. Send an empty list to remove all tags.",
+                "summary": "Set Product Tags",
+                "tags": [
+                    "Products"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SyncProductTagsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/products/{id}/tags/{tagId}": {
+            "delete": {
+                "operationId": "products.detach-tag",
+                "description": "Removes one tag from the product. The tag record itself is not deleted.",
+                "summary": "Remove Product Tag",
+                "tags": [
+                    "Products"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "tagId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "minItems": 0,
+                                    "maxItems": 0,
+                                    "additionalItems": false
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/stores": {
             "post": {
                 "operationId": "stores.create",
                 "summary": "Create Store",
@@ -651,9 +1171,9 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/CreateStoreRequest"
+                                "$ref": "#/components/schemas/CreateStoreRequest"
                             }
                         }
                     }
@@ -662,12 +1182,12 @@
                     "201": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#\/components\/schemas\/StoreTransformer"
+                                            "$ref": "#/components/schemas/StoreTransformer"
                                         },
                                         "message": {
                                             "type": "string",
@@ -685,10 +1205,10 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -698,18 +1218,44 @@
                 "tags": [
                     "Store"
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number of the results. Defaults to the first page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Stores per page. No maximum. Defaults to 25.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filter[domain]",
+                        "in": "query",
+                        "description": "Exact-match filter on a bare host such as \"www.Target.com.au\". Case and a leading \"www.\" are ignored. Unlike filter[domains], this does not partial match.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Array of `StoreTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#\/components\/schemas\/StoreTransformer"
+                                                "$ref": "#/components/schemas/StoreTransformer"
                                             }
                                         }
                                     },
@@ -721,12 +1267,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/stores\/{id}": {
+        "/stores/{id}": {
             "put": {
                 "operationId": "stores.update",
                 "summary": "Update Store",
@@ -745,9 +1291,9 @@
                 ],
                 "requestBody": {
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/UpdateStoreRequest"
+                                "$ref": "#/components/schemas/UpdateStoreRequest"
                             }
                         }
                     }
@@ -756,18 +1302,60 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
-                                    "type": "object"
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Prices for this store are being recalculated. Try again shortly."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "You cannot edit this store."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
                                 }
                             }
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -791,7 +1379,7 @@
                     "204": {
                         "description": "No content",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "array",
                                     "items": {
@@ -804,10 +1392,31 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Only an admin can delete a store."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "string"
                                 }
@@ -815,7 +1424,7 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             },
@@ -839,14 +1448,14 @@
                     "200": {
                         "description": "`StoreTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "anyOf": [
                                         {
                                             "type": "object",
                                             "properties": {
                                                 "data": {
-                                                    "$ref": "#\/components\/schemas\/StoreTransformer"
+                                                    "$ref": "#/components/schemas/StoreTransformer"
                                                 }
                                             },
                                             "required": [
@@ -862,12 +1471,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/tags": {
+        "/tags": {
             "post": {
                 "operationId": "tags.create",
                 "summary": "Create Tag",
@@ -877,9 +1486,9 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/CreateTagRequest"
+                                "$ref": "#/components/schemas/CreateTagRequest"
                             }
                         }
                     }
@@ -888,12 +1497,12 @@
                     "201": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#\/components\/schemas\/TagTransformer"
+                                            "$ref": "#/components/schemas/TagTransformer"
                                         },
                                         "message": {
                                             "type": "string",
@@ -911,10 +1520,10 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -928,14 +1537,14 @@
                     "200": {
                         "description": "Array of `TagTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#\/components\/schemas\/TagTransformer"
+                                                "$ref": "#/components/schemas/TagTransformer"
                                             }
                                         }
                                     },
@@ -947,12 +1556,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/tags\/{id}": {
+        "/tags/{id}": {
             "put": {
                 "operationId": "tags.update",
                 "summary": "Update Tag",
@@ -971,9 +1580,9 @@
                 ],
                 "requestBody": {
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/UpdateTagRequest"
+                                "$ref": "#/components/schemas/UpdateTagRequest"
                             }
                         }
                     }
@@ -982,7 +1591,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object"
                                 }
@@ -990,10 +1599,10 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     },
                     "422": {
-                        "$ref": "#\/components\/responses\/ValidationException"
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -1017,7 +1626,7 @@
                     "204": {
                         "description": "No content",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "array",
                                     "items": {
@@ -1033,7 +1642,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "string"
                                 }
@@ -1041,7 +1650,7 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             },
@@ -1065,14 +1674,14 @@
                     "200": {
                         "description": "`TagTransformer`",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "anyOf": [
                                         {
                                             "type": "object",
                                             "properties": {
                                                 "data": {
-                                                    "$ref": "#\/components\/schemas\/TagTransformer"
+                                                    "$ref": "#/components/schemas/TagTransformer"
                                                 }
                                             },
                                             "required": [
@@ -1088,12 +1697,12 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
         },
-        "\/auth\/login": {
+        "/auth/login": {
             "post": {
                 "operationId": "auth.login",
                 "summary": "Login",
@@ -1103,9 +1712,9 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application\/json": {
+                        "application/json": {
                             "schema": {
-                                "$ref": "#\/components\/schemas\/LoginRequest"
+                                "$ref": "#/components/schemas/LoginRequest"
                             }
                         }
                     }
@@ -1114,7 +1723,7 @@
                     "401": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
@@ -1139,7 +1748,7 @@
                     "201": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
@@ -1168,7 +1777,7 @@
                 }
             }
         },
-        "\/auth\/logout": {
+        "/auth/logout": {
             "post": {
                 "operationId": "auth.logout",
                 "summary": "Logout",
@@ -1179,7 +1788,7 @@
                     "200": {
                         "description": "",
                         "content": {
-                            "application\/json": {
+                            "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
@@ -1202,7 +1811,7 @@
                         }
                     },
                     "401": {
-                        "$ref": "#\/components\/responses\/AuthenticationException"
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -1216,6 +1825,56 @@
             }
         },
         "schemas": {
+            "AddProductUrlsRequest": {
+                "type": "object",
+                "properties": {
+                    "price_factor": {
+                        "type": "number",
+                        "minimum": 0.01
+                    },
+                    "ignore_shipping": {
+                        "type": "boolean",
+                        "description": "Only matters at stores that add shipping (see store price adjustments)."
+                    },
+                    "urls": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "description": "Invalid URLs are reported in the \"skipped\" list, not rejected, so one bad\nline does not block the rest of the list.",
+                            "maxLength": 2048
+                        },
+                        "minItems": 1,
+                        "maxItems": 50
+                    },
+                    "variant": {
+                        "type": "object",
+                        "properties": {
+                            "values": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "maxItems": 10
+                            },
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 255
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "urls"
+                ],
+                "title": "AddProductUrlsRequest"
+            },
             "CreateProductRequest": {
                 "type": "object",
                 "properties": {
@@ -1230,7 +1889,8 @@
                         "type": [
                             "integer",
                             "null"
-                        ]
+                        ],
+                        "description": "Only the caller's own products. Another user's product fails like a missing one."
                     },
                     "image": {
                         "type": [
@@ -1238,6 +1898,13 @@
                             "null"
                         ],
                         "format": "uri"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20000
                     },
                     "status": {
                         "type": "string",
@@ -1255,6 +1922,20 @@
                     "notify_percent": {
                         "type": "number"
                     },
+                    "ignore_price_below": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0
+                    },
+                    "ignore_price_above": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0
+                    },
                     "favourite": {
                         "type": "boolean"
                     },
@@ -1268,6 +1949,9 @@
                         "type": "boolean"
                     },
                     "notify_in_stock": {
+                        "type": "boolean"
+                    },
+                    "notify_on_change": {
                         "type": "boolean"
                     },
                     "paused": {
@@ -1290,6 +1974,29 @@
                             "43200",
                             "86400"
                         ]
+                    },
+                    "variant": {
+                        "type": "object",
+                        "properties": {
+                            "values": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "maxItems": 10
+                            },
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 255
+                            }
+                        }
                     }
                 },
                 "required": [
@@ -1371,6 +2078,18 @@
                                     },
                                     "value": {
                                         "type": "string"
+                                    },
+                                    "prepend": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "append": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -1386,6 +2105,24 @@
                                     },
                                     "value": {
                                         "type": "string"
+                                    },
+                                    "prepend": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "append": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url_decode": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -1436,15 +2173,6 @@
                             "null"
                         ]
                     },
-                    "user_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "enum": [
-                            ""
-                        ]
-                    },
                     "settings": {
                         "type": "object",
                         "properties": {
@@ -1460,6 +2188,54 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "ai_hints": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 1000
+                            },
+                            "price_adjustments": {
+                                "type": "object",
+                                "properties": {
+                                    "tax_included_percent": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100
+                                    },
+                                    "tax_percent": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100
+                                    },
+                                    "shipping_cost": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "free_shipping_from": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "tax_on_shipping": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    }
+                                }
                             },
                             "locale_settings": {
                                 "type": "object",
@@ -1483,23 +2259,78 @@
                             "scraper_service"
                         ]
                     },
-                    "domains": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "domain": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "domain"
-                            ]
-                        }
-                    },
                     "scrape_strategy": {
                         "type": "object",
                         "properties": {
+                            "variants": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "schema_org",
+                                            "selector",
+                                            "regex",
+                                            "json",
+                                            "dom"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "path": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "options": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "availability": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "out_of_stock": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "price": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "price_divisor": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
                             "image": {
                                 "type": "object",
                                 "properties": {
@@ -1530,8 +2361,7 @@
                                     }
                                 },
                                 "required": [
-                                    "type",
-                                    "value"
+                                    "type"
                                 ]
                             },
                             "price": {
@@ -1564,8 +2394,7 @@
                                     }
                                 },
                                 "required": [
-                                    "type",
-                                    "value"
+                                    "type"
                                 ]
                             },
                             "title": {
@@ -1598,10 +2427,52 @@
                                     }
                                 },
                                 "required": [
-                                    "type",
-                                    "value"
+                                    "type"
                                 ]
+                            },
+                            "shipping": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "selector",
+                                            "xpath",
+                                            "regex",
+                                            "json"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": "string"
+                                    },
+                                    "prepend": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "append": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                }
                             }
+                        }
+                    },
+                    "domains": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "domain": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "domain"
+                            ]
                         }
                     }
                 },
@@ -1656,6 +2527,10 @@
                 "properties": {
                     "url": {
                         "type": "string"
+                    },
+                    "heal": {
+                        "type": "boolean",
+                        "description": "Opt in to AI healing. Off by default: healing is slow and may propose a\ndifferent strategy than the one being tested, so a caller has to ask for it\nand be prepared to wait (up to the published extraction budget)."
                     },
                     "store": {
                         "type": "object",
@@ -1822,6 +2697,23 @@
                     "price": {
                         "type": "string"
                     },
+                    "currency": {
+                        "description": "Sit alongside `price` so a client never has to reach into `store` to format it;\n`store` is `{}` when none could be resolved, hence the app-level fallback here.\n`?:` also covers a store whose locale_settings hold an explicit null/empty value,\nwhich data_get() returns as-is rather than falling back to its default.",
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "USD"
+                                ]
+                            }
+                        ]
+                    },
+                    "locale": {
+                        "type": "string"
+                    },
                     "image": {
                         "type": "string"
                     },
@@ -1834,17 +2726,24 @@
                     "store": {
                         "type": "object",
                         "additionalProperties": {
-                            "$ref": "#\/components\/schemas\/StoreResource"
+                            "$ref": "#/components/schemas/StoreResource"
                         }
+                    },
+                    "healing": {
+                        "type": "string",
+                        "description": "Always present, so a client can explain a thin result (\"AI detection timed out\")\nrather than silently showing empty fields."
                     }
                 },
                 "required": [
                     "title",
                     "price",
+                    "currency",
+                    "locale",
                     "image",
                     "description",
                     "availability",
-                    "store"
+                    "store",
+                    "healing"
                 ],
                 "title": "MetaExtractionResource"
             },
@@ -1892,10 +2791,10 @@
                         "type": "string"
                     },
                     "type": {
-                        "$ref": "#\/components\/schemas\/ProductSourceType"
+                        "$ref": "#/components/schemas/ProductSourceType"
                     },
                     "status": {
-                        "$ref": "#\/components\/schemas\/ProductSourceStatus"
+                        "$ref": "#/components/schemas/ProductSourceStatus"
                     },
                     "user_id": {
                         "type": [
@@ -1918,10 +2817,10 @@
                         "format": "date-time"
                     },
                     "store": {
-                        "$ref": "#\/components\/schemas\/StoreResource"
+                        "$ref": "#/components/schemas/StoreResource"
                     },
                     "user": {
-                        "$ref": "#\/components\/schemas\/UserResource"
+                        "$ref": "#/components/schemas/UserResource"
                     }
                 },
                 "required": [
@@ -1967,8 +2866,14 @@
                             "null"
                         ]
                     },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "status": {
-                        "$ref": "#\/components\/schemas\/Statuses"
+                        "$ref": "#/components/schemas/Statuses"
                     },
                     "weight": {
                         "type": "integer"
@@ -1991,7 +2896,22 @@
                             "null"
                         ]
                     },
+                    "ignore_price_below": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "ignore_price_above": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
                     "notify_in_stock": {
+                        "type": "boolean"
+                    },
+                    "notify_on_change": {
                         "type": "boolean"
                     },
                     "refresh_interval": {
@@ -2017,10 +2937,7 @@
                         "type": "integer"
                     },
                     "price_cache": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
+                        "type": "array",
                         "items": {}
                     },
                     "ignored_urls": {
@@ -2050,193 +2967,14 @@
                     "tags": {
                         "type": "array",
                         "items": {
-                            "$ref": "#\/components\/schemas\/TagTransformer"
+                            "$ref": "#/components/schemas/TagTransformer"
                         }
                     },
                     "user": {
-                        "$ref": "#\/components\/schemas\/UserResource"
+                        "$ref": "#/components/schemas/UserResource"
                     },
                     "insights": {
-                        "anyOf": [
-                            {
-                                "type": "array",
-                                "items": {}
-                            },
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "type": "object",
-                                "properties": {
-                                    "dailyBest": {
-                                        "type": "string"
-                                    },
-                                    "bestPrice": {
-                                        "type": "number"
-                                    },
-                                    "bestStore": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
-                                    },
-                                    "stats": {
-                                        "type": "object",
-                                        "properties": {
-                                            "lowest": {
-                                                "type": "number"
-                                            },
-                                            "lowestDate": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
-                                                ]
-                                            },
-                                            "lowestStore": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
-                                                ]
-                                            },
-                                            "highest": {
-                                                "type": "number"
-                                            },
-                                            "highestDate": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
-                                                ]
-                                            },
-                                            "average": {
-                                                "type": "number"
-                                            },
-                                            "current": {
-                                                "type": "number"
-                                            },
-                                            "percentVsAverage": {
-                                                "type": "number"
-                                            }
-                                        },
-                                        "required": [
-                                            "lowest",
-                                            "lowestDate",
-                                            "lowestStore",
-                                            "highest",
-                                            "highestDate",
-                                            "average",
-                                            "current",
-                                            "percentVsAverage"
-                                        ]
-                                    },
-                                    "percentile": {
-                                        "type": "object",
-                                        "properties": {
-                                            "beatFraction": {
-                                                "type": "number"
-                                            },
-                                            "percentCheaperThan": {
-                                                "type": "integer"
-                                            }
-                                        },
-                                        "required": [
-                                            "beatFraction",
-                                            "percentCheaperThan"
-                                        ]
-                                    },
-                                    "dealScore": {
-                                        "type": "object",
-                                        "properties": {
-                                            "score": {
-                                                "type": "number"
-                                            },
-                                            "verdictKey": {
-                                                "type": "string"
-                                            },
-                                            "verdict": {
-                                                "type": "string"
-                                            },
-                                            "isAllTimeLow": {
-                                                "type": "boolean"
-                                            },
-                                            "lowConfidence": {
-                                                "type": "boolean"
-                                            }
-                                        },
-                                        "required": [
-                                            "score",
-                                            "verdictKey",
-                                            "verdict",
-                                            "isAllTimeLow",
-                                            "lowConfidence"
-                                        ]
-                                    },
-                                    "distribution": {
-                                        "type": "object",
-                                        "properties": {
-                                            "bins": {
-                                                "type": "object"
-                                            },
-                                            "currentBinPercent": {
-                                                "type": "integer"
-                                            }
-                                        },
-                                        "required": [
-                                            "bins",
-                                            "currentBinPercent"
-                                        ]
-                                    },
-                                    "dropEvents": {
-                                        "type": "string"
-                                    },
-                                    "storeShowdown": {
-                                        "type": "string"
-                                    },
-                                    "seasonality": {
-                                        "type": "object",
-                                        "properties": {
-                                            "monthlyAverages": {
-                                                "type": "object"
-                                            },
-                                            "cheapestMonths": {
-                                                "type": "object"
-                                            },
-                                            "hasEnoughData": {
-                                                "type": "boolean"
-                                            }
-                                        },
-                                        "required": [
-                                            "monthlyAverages",
-                                            "cheapestMonths",
-                                            "hasEnoughData"
-                                        ]
-                                    },
-                                    "availability": {
-                                        "type": "string"
-                                    },
-                                    "targetTracker": {
-                                        "type": "string"
-                                    },
-                                    "hasEnoughData": {
-                                        "type": "boolean"
-                                    }
-                                },
-                                "required": [
-                                    "dailyBest",
-                                    "bestPrice",
-                                    "bestStore",
-                                    "stats",
-                                    "percentile",
-                                    "dealScore",
-                                    "distribution",
-                                    "dropEvents",
-                                    "storeShowdown",
-                                    "seasonality",
-                                    "availability",
-                                    "targetTracker",
-                                    "hasEnoughData"
-                                ]
-                            }
-                        ]
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -2244,12 +2982,16 @@
                     "title",
                     "unit_of_measure",
                     "image",
+                    "notes",
                     "status",
                     "weight",
                     "current_price",
                     "notify_price",
                     "notify_percent",
+                    "ignore_price_below",
+                    "ignore_price_above",
                     "notify_in_stock",
+                    "notify_on_change",
                     "refresh_interval",
                     "next_check_at",
                     "paused",
@@ -2312,6 +3054,23 @@
                             "null"
                         ],
                         "items": {}
+                    },
+                    "currency": {
+                        "description": "Resolved accessor values, not the raw `settings.locale_settings` blob, which is\nabsent on most stores. ISO 4217 code and BCP-47 tag, so clients can format prices.\n`?:` covers locale_settings holding an explicit null/empty value, which the\ndata_get() in the accessors returns as-is rather than falling back.",
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "USD"
+                                ]
+                            }
+                        ]
+                    },
+                    "locale": {
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -2321,7 +3080,9 @@
                     "initials",
                     "domains",
                     "scrape_settings",
-                    "settings"
+                    "settings",
+                    "currency",
+                    "locale"
                 ],
                 "title": "StoreResource"
             },
@@ -2395,19 +3156,42 @@
                         ],
                         "format": "date-time"
                     },
+                    "currency": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "USD"
+                                ]
+                            }
+                        ]
+                    },
+                    "locale": {
+                        "type": "string"
+                    },
                     "user": {
-                        "$ref": "#\/components\/schemas\/UserResource"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UserResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     },
                     "urls": {
                         "type": "array",
                         "items": {
-                            "$ref": "#\/components\/schemas\/UrlResource"
+                            "$ref": "#/components/schemas/UrlResource"
                         }
                     },
                     "products": {
                         "type": "array",
                         "items": {
-                            "$ref": "#\/components\/schemas\/ProductTransformer"
+                            "$ref": "#/components/schemas/ProductTransformer"
                         }
                     }
                 },
@@ -2424,10 +3208,28 @@
                     "user_id",
                     "created_at",
                     "updated_at",
+                    "currency",
+                    "locale",
                     "user",
                     "urls"
                 ],
                 "title": "StoreTransformer"
+            },
+            "SyncProductTagsRequest": {
+                "type": "object",
+                "properties": {
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "description": "Only the current user's tags, so a product cannot be put in someone else's tag."
+                        }
+                    }
+                },
+                "required": [
+                    "tags"
+                ],
+                "title": "SyncProductTagsRequest"
             },
             "TagTransformer": {
                 "type": "object",
@@ -2486,6 +3288,13 @@
                         "type": "string",
                         "format": "uri"
                     },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20000
+                    },
                     "status": {
                         "type": "string",
                         "enum": [
@@ -2502,6 +3311,20 @@
                     "notify_percent": {
                         "type": "number"
                     },
+                    "ignore_price_below": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0
+                    },
+                    "ignore_price_above": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0
+                    },
                     "favourite": {
                         "type": "boolean"
                     },
@@ -2512,6 +3335,9 @@
                         ]
                     },
                     "notify_in_stock": {
+                        "type": "boolean"
+                    },
+                    "notify_on_change": {
                         "type": "boolean"
                     },
                     "paused": {
@@ -2611,6 +3437,18 @@
                                     },
                                     "value": {
                                         "type": "string"
+                                    },
+                                    "prepend": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "append": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
                                     }
                                 }
                             },
@@ -2622,6 +3460,24 @@
                                     },
                                     "value": {
                                         "type": "string"
+                                    },
+                                    "prepend": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "append": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url_decode": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
                                     }
                                 }
                             }
@@ -2629,6 +3485,28 @@
                     }
                 },
                 "title": "UpdateProductSourceRequest"
+            },
+            "UpdateProductUrlRequest": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri",
+                        "description": "At least one of url or price_factor must be sent.",
+                        "maxLength": 2048
+                    },
+                    "price_factor": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0.01
+                    }
+                },
+                "title": "UpdateProductUrlRequest"
             },
             "UpdateStoreRequest": {
                 "type": "object",
@@ -2648,60 +3526,84 @@
                     "notes": {
                         "type": "string"
                     },
-                    "user_id": {
-                        "type": "integer",
-                        "enum": [
-                            ""
-                        ]
-                    },
-                    "settings": {
-                        "type": "object",
-                        "properties": {
-                            "scraper_service": {
-                                "type": "string",
-                                "enum": [
-                                    "http",
-                                    "api"
-                                ]
-                            },
-                            "scraper_service_settings": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "locale_settings": {
-                                "type": "object",
-                                "properties": {
-                                    "locale": {
-                                        "type": "string"
-                                    },
-                                    "currency": {
-                                        "type": "string"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "domains": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "domain": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "scrape_strategy": {
                         "type": "object",
                         "properties": {
+                            "variants": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "schema_org",
+                                            "selector",
+                                            "regex",
+                                            "json",
+                                            "dom"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "path": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "options": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "availability": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "out_of_stock": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "price": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "price_divisor": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
                             "image": {
                                 "type": "object",
                                 "properties": {
                                     "type": {
                                         "type": "string",
+                                        "description": "The value rules are conditional on the type: schema_org takes no value,\neverything else requires one. Shared with meta-extraction so a strategy that\ntests successfully can always be saved. See ScrapeStrategyValue.",
                                         "enum": [
                                             "schema_org",
                                             "selector",
@@ -2750,6 +3652,123 @@
                                         "type": "string"
                                     }
                                 }
+                            },
+                            "shipping": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "selector",
+                                            "xpath",
+                                            "regex",
+                                            "json"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": "string"
+                                    },
+                                    "prepend": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "append": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "settings": {
+                        "type": "object",
+                        "properties": {
+                            "scraper_service": {
+                                "type": "string",
+                                "enum": [
+                                    "http",
+                                    "api"
+                                ]
+                            },
+                            "scraper_service_settings": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "ai_hints": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 1000
+                            },
+                            "price_adjustments": {
+                                "type": "object",
+                                "properties": {
+                                    "tax_included_percent": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100
+                                    },
+                                    "tax_percent": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100
+                                    },
+                                    "shipping_cost": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "free_shipping_from": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "tax_on_shipping": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
+                            "locale_settings": {
+                                "type": "object",
+                                "properties": {
+                                    "locale": {
+                                        "type": "string"
+                                    },
+                                    "currency": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "domains": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "domain": {
+                                    "type": "string"
+                                }
                             }
                         }
                     }
@@ -2781,11 +3800,27 @@
                     "url": {
                         "type": "string"
                     },
+                    "price_factor": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "integer",
+                                "enum": [
+                                    1
+                                ]
+                            }
+                        ]
+                    },
                     "product_id": {
                         "type": "integer"
                     },
                     "store_id": {
                         "type": "integer"
+                    },
+                    "variant": {
+                        "type": "string"
                     },
                     "created_at": {
                         "type": [
@@ -2805,8 +3840,10 @@
                 "required": [
                     "id",
                     "url",
+                    "price_factor",
                     "product_id",
                     "store_id",
+                    "variant",
                     "created_at",
                     "updated_at"
                 ],
@@ -2837,7 +3874,7 @@
             "AuthenticationException": {
                 "description": "Unauthenticated",
                 "content": {
-                    "application\/json": {
+                    "application/json": {
                         "schema": {
                             "type": "object",
                             "properties": {
@@ -2856,7 +3893,7 @@
             "ValidationException": {
                 "description": "Validation error",
                 "content": {
-                    "application\/json": {
+                    "application/json": {
                         "schema": {
                             "type": "object",
                             "properties": {
@@ -2886,7 +3923,7 @@
             "AuthorizationException": {
                 "description": "Authorization error",
                 "content": {
-                    "application\/json": {
+                    "application/json": {
                         "schema": {
                             "type": "object",
                             "properties": {

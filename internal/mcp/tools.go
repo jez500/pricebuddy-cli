@@ -376,6 +376,9 @@ func RegisterTools(s *server.MCPServer) {
 	// Runtime Cobra-tree mirror — exposes every user-facing command that is
 	// not already covered by a typed endpoint or framework MCP tool.
 	cobratree.RegisterAll(s, cli.RootCmd(), cobratree.SiblingCLIPath)
+	// PATCH: product shop-link tools postdate the generated spec; see
+	// urls_tools.go and .printing-press-patches.json (id: product-url-commands).
+	registerProductURLTools(s)
 }
 
 type mcpParamBinding struct {
