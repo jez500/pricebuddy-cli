@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "applied_at": "2026-06-19",
+  "applied_at": "2026-12-12",
   "base_run_id": "20260602-230909",
   "base_printing_press_version": "4.19.1",
   "patches": [
@@ -56,6 +56,27 @@
         {
           "feature": "An MCP tool for insights once makeAPIHandler can inject a fixed query param (include=insights), or via a bespoke handler.",
           "reason": "The generated makeAPIHandler builds query params only from caller-supplied args, so it cannot force include=insights; deferred rather than hand-rolling a custom MCP handler."
+        }
+      ]
+    },
+    {
+      "id": "list-paging",
+      "summary": "Make the products and stores list commands and their MCP tools page: fetch every page by default, or one page with --page/--per-page.",
+      "reason": "The CLI's OpenAPI snapshot declared no page/per_page, so the generated list commands returned only the API's first 25 rows. The hand-written loop reads meta.last_page and merges the pages.",
+      "files": [
+        "internal/cli/laravel_paging.go",
+        "internal/cli/products_pagination.go",
+        "internal/cli/stores_pagination.go",
+        "internal/cli/products_pagination_test.go",
+        "internal/mcp/pagination_tools.go",
+        "internal/mcp/pagination_tools_test.go",
+        "internal/mcp/tools.go"
+      ],
+      "validated_outcome": "Against a local instance with 30 products and 30 stores, `products list` and `stores list` return all 30 where a bare GET returns 25.",
+      "deferred_to_upstream": [
+        {
+          "feature": "Regenerate the CLI from a spec that declares page/per_page on GET /products and GET /stores (a companion PriceBuddy PR adds the Scramble QueryParameter annotations), so the list commands and MCP tools page natively.",
+          "reason": "Spec-drift bridge: a regen from a spec declaring page/per_page supersedes the hand-written loop."
         }
       ]
     }

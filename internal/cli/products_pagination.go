@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 )
@@ -27,7 +28,13 @@ func newProductsPaginationCmd(flags *rootFlags) *cobra.Command {
 
 			path := "/products"
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategy(cmd.Context(), c, flags, "auto", "products", false, path, params, nil, cmd.ErrOrStderr())
+			if page, _ := cmd.Flags().GetInt("page"); page > 0 {
+				params["page"] = strconv.Itoa(page)
+			}
+			if perPage, _ := cmd.Flags().GetInt("per-page"); perPage > 0 {
+				params["per_page"] = strconv.Itoa(perPage)
+			}
+			data, prov, err := resolveLaravelPagedRead(cmd.Context(), c, flags, "products", path, params, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
@@ -75,6 +82,9 @@ func newProductsPaginationCmd(flags *rootFlags) *cobra.Command {
 			return printOutputWithFlags(cmd.OutOrStdout(), data, flags)
 		},
 	}
+
+	cmd.Flags().Int("page", 0, "Fetch a single page (default: fetch every page)")
+	cmd.Flags().Int("per-page", 0, "Items per page (API default: 25)")
 
 	return cmd
 }
