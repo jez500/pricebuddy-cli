@@ -187,12 +187,14 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("products_pagination",
-			mcplib.WithDescription("List all tracked products for the authenticated user. Takes no parameters (returns the full set, not paginated by page number). Returns an array of products, each with id, title, current_price, notify_price, notify_percent, favourite, status, and price_cache history. Use this to discover product ids before calling products_detail, or to scan the whole watchlist; use the lowest/drops/history novel commands for price-analytics views."),
+			mcplib.WithDescription("List all tracked products for the authenticated user, fetching every page (the API pages at 25 by default; the tool loops until meta.last_page). Optional: page (fetch just that page instead — the raw envelope with meta.last_page comes back so you can page manually), per_page (page size, 1-100). With no page arg the result is {count, items} with every product: id, title, current_price, notify_price, notify_percent, favourite, status, and price_cache history. Use this to discover product ids before calling products_detail, or to scan the whole watchlist; use the lowest/drops/history novel commands for price-analytics views."),
+			mcplib.WithNumber("page", mcplib.Description("Fetch a single page (default: fetch every page)")),
+			mcplib.WithNumber("per_page", mcplib.Description("Items per page (API default: 25)")),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/products", true, false, nil, []mcpParamBinding{}, []string{}),
+		makePaginatedListHandler("/products"),
 	)
 	s.AddTool(
 		mcplib.NewTool("products_update",
@@ -261,12 +263,14 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("stores_pagination",
-			mcplib.WithDescription("List all stores (retailers) configured for the authenticated user. Takes no parameters. Returns an array of stores, each with id, name, slug, domains, scrape_strategy, and settings. Use this to find a store id before stores_detail, or to see which retailers price tracking is wired up for."),
+			mcplib.WithDescription("List all stores (retailers) configured for the authenticated user, fetching every page (the API pages at 25 by default; the tool loops until meta.last_page). Optional: page (fetch just that page instead — the raw envelope with meta.last_page comes back so you can page manually), per_page (page size). With no page arg the result is {count, items} with every store: id, name, slug, domains, scrape_strategy, and settings. Use this to find a store id before stores_detail, or to see which retailers price tracking is wired up for."),
+			mcplib.WithNumber("page", mcplib.Description("Fetch a single page (default: fetch every page)")),
+			mcplib.WithNumber("per_page", mcplib.Description("Items per page (API default: 25)")),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/stores", true, false, nil, []mcpParamBinding{}, []string{}),
+		makePaginatedListHandler("/stores"),
 	)
 	s.AddTool(
 		mcplib.NewTool("stores_update",

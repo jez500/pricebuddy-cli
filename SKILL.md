@@ -123,7 +123,7 @@ These capabilities aren't available in any other tool for this API.
 - `pricebuddy products create` — Create Product
 - `pricebuddy products delete` — Delete Product
 - `pricebuddy products detail` — Show Product
-- `pricebuddy products pagination` — List of Products
+- `pricebuddy products pagination` — List of Products (fetches every page; `--page`/`--per-page` for one page)
 - `pricebuddy products update` — Update Product
 - `pricebuddy products pause <id>` / `resume <id>` — Pause/resume price checks
 - `pricebuddy products set-interval <id> <seconds>` — Custom check interval (`--clear` to follow the global schedule)
@@ -134,7 +134,7 @@ These capabilities aren't available in any other tool for this API.
 - `pricebuddy stores create` — Create Store
 - `pricebuddy stores delete` — Delete Store
 - `pricebuddy stores detail` — Show Store
-- `pricebuddy stores pagination` — List of Stores
+- `pricebuddy stores pagination` — List of Stores (fetches every page; `--page`/`--per-page` for one page)
 - `pricebuddy stores update` — Update Store
 
 **tags** — Manage tags
