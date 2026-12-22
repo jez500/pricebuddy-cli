@@ -25,5 +25,9 @@ func newProductsCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newProductsResumeCmd(flags))
 	cmd.AddCommand(newProductsSetIntervalCmd(flags))
 	cmd.AddCommand(newProductsNotifyInStockCmd(flags))
+	// PATCH: product shop-link (URL) commands — see products_urls.go
+	cmd.AddCommand(newProductsAddURLsCmd(flags))
+	cmd.AddCommand(newProductsUpdateURLCmd(flags))
+	cmd.AddCommand(newProductsDeleteURLCmd(flags))
 	return cmd
 }

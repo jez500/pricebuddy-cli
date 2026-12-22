@@ -127,6 +127,9 @@ These capabilities aren't available in any other tool for this API.
 - `pricebuddy products update` — Update Product
 - `pricebuddy products pause <id>` / `resume <id>` — Pause/resume price checks
 - `pricebuddy products set-interval <id> <seconds>` — Custom check interval (`--clear` to follow the global schedule)
+- `pricebuddy products add-urls <id> --url <url>...` — Add shop links to a product (queued scrape; optional `--price-factor`, `--variant`, `--ignore-shipping`)
+- `pricebuddy products update-url <id> <urlId>` — Change a link's `--url` and/or `--price-factor` (at least one; a new URL is scraped synchronously and can take up to 30 s)
+- `pricebuddy products delete-url <id> <urlId>` — Delete a link and its recorded prices
 - `pricebuddy products notify-in-stock <id> <on|off>` — Toggle back-in-stock notifications
 
 **stores** — Manage stores

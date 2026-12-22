@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "applied_at": "2026-06-19",
+  "applied_at": "2026-12-12",
   "base_run_id": "20260602-230909",
   "base_printing_press_version": "4.19.1",
   "patches": [
@@ -56,6 +56,28 @@
         {
           "feature": "An MCP tool for insights once makeAPIHandler can inject a fixed query param (include=insights), or via a bespoke handler.",
           "reason": "The generated makeAPIHandler builds query params only from caller-supplied args, so it cannot force include=insights; deferred rather than hand-rolling a custom MCP handler."
+        }
+      ]
+    },
+    {
+      "id": "product-url-commands",
+      "summary": "Add `products add-urls|update-url|delete-url` and the matching products_add_urls/products_update_url/products_delete_url MCP tools for the product-URL endpoints.",
+      "reason": "The product-URL endpoints postdate this CLI's spec snapshot, so nothing was generated for them. The three commands are leaves under the existing products parent, so no bare parent can fail with 'subcommand required'.",
+      "files": [
+        "internal/cli/products_urls.go",
+        "internal/cli/products_urls_test.go",
+        "internal/cli/products.go",
+        "internal/mcp/urls_tools.go",
+        "internal/mcp/urls_tools_test.go",
+        "internal/mcp/tools.go",
+        "openapi.json",
+        "SKILL.md"
+      ],
+      "validated_outcome": "Against a local instance only: add-urls returns 202, update-url returns the recalculated link, delete-url returns 204; all three also work through pricebuddy-mcp over stdio.",
+      "deferred_to_upstream": [
+        {
+          "feature": "Regenerate the CLI from the refreshed openapi.json (now contains the product-URL endpoints) so the commands and MCP tools are produced natively.",
+          "reason": "Spec-drift bridge: a regen from the refreshed openapi.json supersedes this patch. The static tools-manifest.json and mcp-descriptions.json were left stale and regenerate then."
         }
       ]
     }
